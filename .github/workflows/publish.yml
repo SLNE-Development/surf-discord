@@ -38,7 +38,7 @@ jobs:
           java-version: '25'
 
       - name: Build all modules with Gradle
-        run: ./gradlew bootJar --parallel --no-scan
+        run: ./gradlew shadowJar --parallel --no-scan
 
       - name: Extract Project Version
         id: get_version
