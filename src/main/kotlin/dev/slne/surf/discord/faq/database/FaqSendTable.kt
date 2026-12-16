@@ -3,8 +3,8 @@ package dev.slne.surf.discord.faq.database
 import dev.slne.surf.database.columns.time.offsetDateTime
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ReferenceOption
 import dev.slne.surf.database.table.AuditableLongIdTable
+import dev.slne.surf.discord.database.schemedName
 import dev.slne.surf.discord.faq.FaqPlatform
-import dev.slne.surf.discord.ticket.database.util.schemedName
 
 object FaqSendTable : AuditableLongIdTable(schemedName("faq_sends")) {
     const val MAX_SENDER_ID_LENGTH = 64

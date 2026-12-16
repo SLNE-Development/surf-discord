@@ -1,6 +1,5 @@
 package dev.slne.surf.discord.util
 
-import dev.slne.surf.discord.ticket.TicketService
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import net.dv8tion.jda.api.interactions.InteractionHook
@@ -13,17 +12,7 @@ fun Long.absoluteDiscordTimeStamp() = "<t:${this.div(1000)}:F>"
 
 fun String.escapeCodeBlock() = replace("`", "`" + Char(0x200B))
 
-suspend fun InteractionHook.asTicketOrNull() =
-    TicketService.getTicketByThreadId(this.interaction.channelIdLong)
-
-suspend fun InteractionHook.asTicketOrThrow() =
-    TicketService.getTicketByThreadId(this.interaction.channelIdLong)
-        ?: error("Ticket not found for thread ID ${this.interaction.channelIdLong}")
-
 fun InteractionHook.replyError() = this.editOriginal("Ein Fehler ist aufgetreten.").queue()
-fun InteractionHook.replyNoTicket() =
-    this.editOriginal("Du befindest dich nicht in einem Ticket.").queue()
-
 fun <T> mutableObjectListOf(vararg elements: T) = ObjectArrayList<T>(elements)
 fun <T> mutableObjectListOf() = ObjectArrayList<T>()
 fun <T> mutableObjectSetOf(vararg elements: T) = ObjectOpenHashSet(elements)

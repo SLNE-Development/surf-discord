@@ -2,9 +2,9 @@ package dev.slne.surf.discord.whitelist
 
 import dev.minn.jda.ktx.coroutines.await
 import dev.slne.surf.discord.config.botConfig
+import dev.slne.surf.discord.database.SocialRepository
 import dev.slne.surf.discord.jda
 import dev.slne.surf.discord.logger
-import dev.slne.surf.discord.ticket.database.whitelist.SocialRepository
 import it.unimi.dsi.fastutil.longs.LongSet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch

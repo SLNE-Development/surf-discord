@@ -2,7 +2,7 @@ package dev.slne.surf.discord.contextmenu
 
 import dev.slne.surf.discord.discordScope
 import dev.slne.surf.discord.logger
-import dev.slne.surf.discord.ticket.command.context.ViewWhitelistInformationContextCommand
+import dev.slne.surf.discord.whitelist.ViewWhitelistInformationContextCommand
 import kotlinx.coroutines.launch
 import net.dv8tion.jda.api.events.interaction.command.UserContextInteractionEvent
 import net.dv8tion.jda.api.hooks.ListenerAdapter

@@ -1,12 +1,9 @@
 package dev.slne.surf.discord.interaction.button
 
-import dev.slne.surf.discord.interaction.button.impl.*
+import dev.slne.surf.discord.interaction.button.impl.WhitelistCreateButton
 
 object ButtonRegistry {
-    private val buttons = listOf(
-        WhitelistCreateButton, ClaimTicketButton, OpenTicketButton, WhitelistInformationButton,
-        CloseTicketButton
-    )
+    private val buttons = listOf(WhitelistCreateButton)
 
     private val buttonMap = buttons.associateBy { it.id }
 

@@ -16,25 +16,11 @@ import dev.slne.surf.discord.faq.database.FaqTable
 import dev.slne.surf.discord.faq.database.FaqTranslationTable
 import dev.slne.surf.discord.faq.database.FaqUsageTable
 import dev.slne.surf.discord.interaction.button.ButtonListener
-import dev.slne.surf.discord.interaction.modal.ModalListener
-import dev.slne.surf.discord.interaction.selectmenu.SelectMenuListener
 import dev.slne.surf.discord.listener.LinkCommandListener
 import dev.slne.surf.discord.messages.MessageService
+import dev.slne.surf.discord.notifications.TicketNotifications
 import dev.slne.surf.discord.premium.PremiumService
 import dev.slne.surf.discord.redis.RedisService
-import dev.slne.surf.discord.ticket.database.deadline.DeadlineNotifyTable
-import dev.slne.surf.discord.ticket.database.deadline.ReplyDeadlineTable
-import dev.slne.surf.discord.ticket.database.members.TicketMemberTable
-import dev.slne.surf.discord.ticket.database.messages.TicketMessageListener
-import dev.slne.surf.discord.ticket.database.messages.TicketMessagesTable
-import dev.slne.surf.discord.ticket.database.messages.attachments.TicketAttachmentsTable
-import dev.slne.surf.discord.ticket.database.notes.TicketNotesTable
-import dev.slne.surf.discord.ticket.database.ticket.TicketTable
-import dev.slne.surf.discord.ticket.database.ticket.data.TicketDataTable
-import dev.slne.surf.discord.ticket.database.ticket.staff.TicketStaffTable
-import dev.slne.surf.discord.ticket.deadline.ReplyDeadlineService
-import dev.slne.surf.discord.ticket.listener.TicketArchivingListener
-import dev.slne.surf.discord.ticket.listener.TicketLeaveListener
 import dev.slne.surf.discord.util.Emojis
 import dev.slne.surf.discord.whitelist.WhitelistRoleService
 import dev.slne.surf.microservice.api.microservice.Microservice
@@ -47,15 +33,6 @@ import kotlin.io.path.Path
 import kotlin.time.Duration.Companion.minutes
 
 private val discordOwnedTables = arrayOf<Table>(
-    TicketTable,
-    TicketMemberTable,
-    TicketDataTable,
-    TicketStaffTable,
-    TicketNotesTable,
-    TicketMessagesTable,
-    TicketAttachmentsTable,
-    ReplyDeadlineTable,
-    DeadlineNotifyTable,
     FaqTable,
     FaqTranslationTable,
     FaqUsageTable,
@@ -88,6 +65,7 @@ class DiscordMicroservice : Microservice() {
         ContextCommandRegistrar.registerAll()
         MessageService.loadMessages()
         Emojis.updateEmojis()
+        TicketNotifications.start()
 
         emojiCreateCommand()
         helpCommand()
@@ -96,19 +74,10 @@ class DiscordMicroservice : Microservice() {
         unregisterCommandsCommand()
 
         jda.addEventListener(
-            TicketArchivingListener,
-            TicketMessageListener,
-            TicketLeaveListener,
-            SelectMenuListener,
             ButtonListener,
-            ModalListener,
             ContextCommandRegistrar,
             LinkCommandListener
         )
-
-        discordScope.runAtFixedRate(1.minutes) {
-            ReplyDeadlineService.checkExpiredDeadlines()
-        }
 
         discordScope.runAtFixedRate(FaqService.USAGE_FLUSH_INTERVAL, taskName = "faq-usage-flush") {
             FaqService.flushUsage()
@@ -132,6 +101,7 @@ class DiscordMicroservice : Microservice() {
     override suspend fun onDisable() {
         logger.info("Stopping Discord Bot...")
 
+        TicketNotifications.stop()
         withContext(Dispatchers.IO) {
             DiscordBot.shutdown()
         }

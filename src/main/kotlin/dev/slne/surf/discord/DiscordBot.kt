@@ -24,11 +24,6 @@ object DiscordBot {
 
     lateinit var jda: JDA
 
-    const val SURVIVAL_ENABLED = true
-    const val EVENT_ENABLED = true
-    const val SUPPORT_APPLICATION_ENABLED = false
-    const val TWITCH_APPLICATION_ENABLED = false
-
     fun createJda(): JDA {
         val botToken = botConfig.botToken
 
@@ -92,11 +87,4 @@ val discordScope by lazy {
             throwable
         )
     })
-}
-
-val ticketChannel by lazy {
-    jda.getTextChannelById(botConfig.channels.ticketChannel) ?: run {
-        logger.error("Ticket channel with ID ${botConfig.channels.ticketChannel} not found!")
-        null
-    }
 }

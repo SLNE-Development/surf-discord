@@ -1,8 +1,8 @@
 package dev.slne.surf.discord.interaction.button.impl
 
+import dev.slne.surf.discord.database.SocialRepository
 import dev.slne.surf.discord.interaction.button.DiscordButton
 import dev.slne.surf.discord.messages.translatable
-import dev.slne.surf.discord.ticket.database.whitelist.SocialRepository
 import dev.slne.surf.discord.util.Emojis
 import net.dv8tion.jda.api.components.buttons.Button
 import net.dv8tion.jda.api.components.buttons.ButtonStyle
@@ -16,7 +16,7 @@ object WhitelistCreateButton : DiscordButton {
         Button.of(
             ButtonStyle.SECONDARY,
             id,
-            translatable("button.ticket.whitelist"),
+            translatable("button.whitelist"),
             Emojis.checkMark
         )
     }

@@ -7,7 +7,6 @@ import org.jetbrains.annotations.ApiStatus
 @Serializable
 data class BotConfig(
     val botToken: String,
-    val channels: ChannelConfig,
     val luckpermsApi: LuckpermsApiConfig = LuckpermsApiConfig(),
     val roles: RoleConfig = RoleConfig()
 )
@@ -15,10 +14,6 @@ data class BotConfig(
 val botConfig by lazy {
     BotConfig(
         EnvConfig.BOT_TOKEN,
-        ChannelConfig(
-            EnvConfig.TICKET_CHANNEL,
-            EnvConfig.TICKET_LOG_CHANNEL,
-        ),
         LuckpermsApiConfig(
             EnvConfig.LUCKPERMS_URL,
             EnvConfig.LUCKPERMS_TOKEN

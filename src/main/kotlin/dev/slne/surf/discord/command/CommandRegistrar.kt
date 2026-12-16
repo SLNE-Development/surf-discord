@@ -1,13 +1,15 @@
 package dev.slne.surf.discord.command
 
 import dev.slne.surf.discord.DiscordBot.jda
+import dev.slne.surf.discord.command.requests.RequestFullRollbackCommand
+import dev.slne.surf.discord.command.requests.RequestRadiusRollbackCommand
+import dev.slne.surf.discord.command.requests.RequestRefundCommand
+import dev.slne.surf.discord.command.requests.RequestTimedRollbackCommand
 import dev.slne.surf.discord.contextmenu.ContextCommandRegistrar
 import dev.slne.surf.discord.discordScope
 import dev.slne.surf.discord.faq.command.FaqCommand
 import dev.slne.surf.discord.logger
-import dev.slne.surf.discord.ticket.command.*
-import dev.slne.surf.discord.ticket.command.context.*
-import dev.slne.surf.discord.ticket.command.whitelist.ViewWhitelistCommand
+import dev.slne.surf.discord.whitelist.ViewWhitelistCommand
 import kotlinx.coroutines.launch
 import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent
@@ -16,11 +18,9 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands
 
 object CommandRegistrar {
     private val discordCommands = listOf(
-        CloseTicketCommand, DeadlineNotifyCommand,
-        FixTicketsCommand, PrintTicketButtonsCommand, TicketAddEntityCommand,
-        TicketRemoveUserCommand, TicketReplyDeadlineCommand, FaqCommand, MyTicketsCommand,
-        RequestRefundCommand, RequestFullRollbackCommand, RequestTimedRollbackCommand,
-        RequestRadiusRollbackCommand, ViewWhitelistCommand, TicketAddNoteCommand
+        FaqCommand, ViewWhitelistCommand,
+        RequestFullRollbackCommand, RequestTimedRollbackCommand,
+        RequestRadiusRollbackCommand, RequestRefundCommand
     )
     private val commandNames = discordCommands.map {
         it.javaClass.getAnnotation(DiscordCommand::class.java) to it

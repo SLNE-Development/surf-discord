@@ -3,8 +3,8 @@ package dev.slne.surf.discord.premium
 import dev.minn.jda.ktx.coroutines.await
 import dev.slne.surf.discord.api.LuckpermsApi
 import dev.slne.surf.discord.config.botConfig
+import dev.slne.surf.discord.database.SocialRepository
 import dev.slne.surf.discord.jda
-import dev.slne.surf.discord.ticket.database.whitelist.SocialRepository
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
 import it.unimi.dsi.fastutil.objects.Object2LongMaps
 import kotlinx.coroutines.launch
