@@ -10,7 +10,7 @@ class DiscordQueueTest {
     fun everyDeliveryMentionsTheRecipientOnce() {
         val kinds = listOf(
             "form", "deadline", "closed", "rejected", "reopened",
-            "newTicket", "creatorMention", "person", "test"
+            "newTicket", "creatorMention", "guestAdded", "guestMention", "person", "test"
         )
         for (kind in kinds) {
             val ticket = if (kind == "test") null else 42

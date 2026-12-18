@@ -36,7 +36,8 @@ internal fun notificationText(kind: String) = when (kind) {
     "rejected" -> "Dein Ticket wurde abgelehnt."
     "reopened" -> "Dein Ticket wurde wieder geöffnet."
     "newTicket" -> "Ein neues Ticket wurde erstellt."
-    "creatorMention" -> "Das Team hat dich in einer Antwort erwähnt."
+    "guestAdded" -> "Du wurdest zu diesem Ticket hinzugefügt."
+    "creatorMention", "guestMention" -> "Das Team hat dich in einer Antwort erwähnt."
     "person" -> "Das Team wartet auf deine Rückmeldung."
     "test" -> "Test erfolgreich! Hier erhältst du deine Ticket-Benachrichtigungen."
     else -> error("Unknown notification kind")
