@@ -12,7 +12,10 @@ import net.dv8tion.jda.api.Permission
 import net.dv8tion.jda.api.components.actionrow.ActionRow
 import net.dv8tion.jda.api.components.buttons.Button
 import net.dv8tion.jda.api.components.container.Container
+import net.dv8tion.jda.api.components.section.Section
+import net.dv8tion.jda.api.components.separator.Separator
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay
+import net.dv8tion.jda.api.components.thumbnail.Thumbnail
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel
 import net.dv8tion.jda.api.exceptions.ErrorResponseException
@@ -21,9 +24,12 @@ import java.net.URI
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-internal fun notificationText(kind: String, count: Int) = when (kind) {
-    "reply" -> if (count > 1) "Du hast $count neue Antworten vom Team." else "Das Team hat dir geantwortet."
-    "assigned" -> if (count > 1) "Du hast $count neue Spielernachrichten." else "Der Spieler hat geantwortet."
+internal fun Delivery.notificationContent(): String {
+    val title = ticket?.let { "**Ticket #$it** · " }.orEmpty()
+    return "<@$user> $title${notificationText(requireNotNull(kind))}"
+}
+
+internal fun notificationText(kind: String) = when (kind) {
     "form" -> "Eine neue interaktive Nachricht wartet auf dich."
     "deadline" -> "Für deine Antwort wurde eine Frist gesetzt oder geändert."
     "closed" -> "Dein Ticket wurde geschlossen."
@@ -31,7 +37,6 @@ internal fun notificationText(kind: String, count: Int) = when (kind) {
     "reopened" -> "Dein Ticket wurde wieder geöffnet."
     "newTicket" -> "Ein neues Ticket wurde erstellt."
     "person" -> "Das Team wartet auf deine Rückmeldung."
-    "role" -> "Das Team wartet auf eine deiner Rollen."
     "test" -> "Test erfolgreich! Hier erhältst du deine Ticket-Benachrichtigungen."
     else -> error("Unknown notification kind")
 }
@@ -91,7 +96,24 @@ object TicketNotifications {
     private fun updateInformation(channel: TextChannel, website: String) {
         val message = EnvConfig.TICKET_INFORMATION_MESSAGE ?: return
         val info = Container.of(
-            TextDisplay.of("## Support\nErstelle dein Ticket auf unserer Website. Neue Antworten melden wir in deinem persönlichen Thread."),
+            Section.of(
+                Thumbnail.fromUrl("https://castcrafter.de/favicon.png"),
+                TextDisplay.of("## Ticket erstellen"),
+                TextDisplay.of(
+                    """
+                    Du möchtest einen Spieler oder ein Problem melden oder einen Entbannungsantrag stellen? Über **Ticket erstellen** kommst du direkt zu unserer Website.
+
+                    Bitte mach dich vorher mit den [verschiedenen Tickettypen](https://docs.castcrafter.de/support) vertraut. Allgemeine Fragen kannst du in den dafür vorgesehenen öffentlichen Kanälen stellen.
+
+                    Wir bearbeiten dein Ticket so schnell wie möglich. Unser gesamtes Team arbeitet ehrenamtlich. Gerade unter der Woche kann die Bearbeitung deshalb etwas länger dauern.
+
+                    Lies und beantworte Rückfragen auf der Website. Wenn du Discord verknüpft und Benachrichtigungen aktiviert hast, erinnern wir dich in deinem persönlichen Thread an offene Formulare und Fristen.
+                    """.trimIndent()
+                )
+            ),
+            Separator.createDivider(Separator.Spacing.LARGE),
+            TextDisplay.of("Mit **Whitelist überprüfen** kannst du deinen Whitelist-Status einsehen."),
+            Separator.createDivider(Separator.Spacing.LARGE),
             ActionRow.of(Button.link(website, "Ticket erstellen"), WhitelistCreateButton.button)
         )
         channel.editMessageComponentsById(message, info).useComponentsV2().queue(
@@ -147,10 +169,9 @@ object TicketNotifications {
         val thread = resolve(channel, job)
         thread.addThreadMemberById(job.user).await()
         if (!DiscordQueue.authorized(job)) return "defer"
-        val title = job.ticket?.let { "**Ticket #$it** · " }.orEmpty()
-        val message = notificationText(requireNotNull(job.kind), job.ids.size)
-        val action = thread.sendMessage("<@${job.user}> $title$message")
-            .setAllowedMentions(emptySet()).mentionUsers(job.user)
+        val action = thread.sendMessage(job.notificationContent())
+            .setAllowedMentions(emptySet())
+            .mentionUsers(job.user)
             .setNonce("surf-ticket-${job.ids.first()}")
         job.ticket?.let { action.setComponents(ActionRow.of(Button.link("$base/tickets/$it", "Ticket öffnen"))) }
         action.await()
@@ -158,7 +179,7 @@ object TicketNotifications {
     }
 
     private suspend fun resolve(channel: TextChannel, job: Delivery): ThreadChannel {
-        val name = "Benachrichtigungen · ${job.user}"
+        val name = "CastCrafter Ticketbenachrichtigungen · ${job.user}"
         var thread = channel.threadChannels.firstOrNull {
             it.id == job.thread
         }
@@ -176,6 +197,7 @@ object TicketNotifications {
             while (channel.guild.getThreadChannelById(found.id)?.isArchived != false) delay(100)
         }
         val active = channel.guild.getThreadChannelById(found.id) ?: found
+        if (active.name != name) active.manager.setName(name).await()
         if (active.isInvitable) active.manager.setInvitable(false).await()
         check(active.retrieveThreadMembers().takeUntilAsync { false }.await().all {
             it.idLong == jda.selfUser.idLong || it.id == job.user

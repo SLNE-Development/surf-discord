@@ -7,10 +7,25 @@ import kotlin.test.*
 
 class DiscordQueueTest {
     @Test
-    fun messagesDoNotExposeTicketContent() {
-        assertTrue(notificationText("reply", 2).contains("2 neue Antworten"))
-        assertNotEquals(notificationText("person", 1), notificationText("role", 1))
-        assertFailsWith<IllegalStateException> { notificationText("internal_note", 1) }
+    fun everyDeliveryMentionsTheRecipientOnce() {
+        val kinds = listOf(
+            "form", "deadline", "closed", "rejected", "reopened",
+            "newTicket", "person", "test"
+        )
+        for (kind in kinds) {
+            val ticket = if (kind == "test") null else 42
+            val job = Delivery("123", null, 0L, listOf(1), ticket, kind, false, 0)
+            val content = job.notificationContent()
+            assertTrue(content.startsWith("<@123> "), kind)
+            assertEquals(1, content.count { it == '@' }, kind)
+        }
+    }
+
+    @Test
+    fun excludedEventsCannotBeRendered() {
+        for (kind in listOf("reply", "assigned", "role", "internal_note")) {
+            assertFailsWith<IllegalStateException> { notificationText(kind) }
+        }
     }
 
     /** Uses the isolated fixture created by surf-web/packages/database/scripts/test-ticket-discord.ts. */
@@ -60,10 +75,6 @@ class DiscordQueueTest {
                     SELECT 'player','111',1,'reply',false,0,0,${System.currentTimeMillis() + 30000}
                     FROM generate_series(1,2)""")
             }
-            val batch = assertNotNull(DiscordQueue.claim())
-            assertEquals(2, batch.ids.size)
-            assertTrue(DiscordQueue.authorized(batch))
-            DiscordQueue.finish(batch, "member", "Test", "sent")
             assertNull(DiscordQueue.claim())
         }
     }

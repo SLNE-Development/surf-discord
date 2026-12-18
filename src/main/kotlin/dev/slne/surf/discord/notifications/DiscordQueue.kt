@@ -6,7 +6,6 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.update
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
 
 // Web-owned tables. Epoch milliseconds are shared with the panel authorization worker.
 private object Recipients : Table("surf-ticket-system.discord_recipients") {
@@ -55,6 +54,7 @@ internal object DiscordQueue {
     }
 
     private fun ready(now: Long) = (Jobs.state eq "pending") and
+            (Jobs.kind notInList listOf("reply", "assigned", "role")) and
             (Jobs.due lessEq now) and (Jobs.authorized greater now)
 
     /** Serializes thread creation and sends across replicas without holding a transaction during Discord I/O. */
@@ -84,12 +84,7 @@ internal object DiscordQueue {
         if (claimed == 0) return@suspendTransaction null
         val kind = row.getOrNull(Jobs.kind)
         val ticket = row.getOrNull(Jobs.ticket)
-        val ids = if (ticket != null && kind in listOf("reply", "assigned")) {
-            linked.select(Jobs.id).where {
-                ready(now) and (Jobs.discordId eq user) and (Jobs.ticket eq ticket) and
-                        (Jobs.kind eq requireNotNull(kind)) and (Jobs.attempts eq row[Jobs.attempts])
-            }.orderBy(Jobs.id).toList().map { it[Jobs.id] }
-        } else listOfNotNull(row.getOrNull(Jobs.id))
+        val ids = listOfNotNull(row.getOrNull(Jobs.id))
         Delivery(user, row[Recipients.threadId], lease, ids, ticket, kind,
             row.getOrNull(Jobs.staff) ?: false, row.getOrNull(Jobs.attempts) ?: 0)
     }
