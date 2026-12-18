@@ -21,7 +21,6 @@ import dev.slne.surf.discord.messages.MessageService
 import dev.slne.surf.discord.notifications.TicketNotifications
 import dev.slne.surf.discord.premium.PremiumService
 import dev.slne.surf.discord.redis.RedisService
-import dev.slne.surf.discord.util.Emojis
 import dev.slne.surf.discord.whitelist.WhitelistRoleService
 import dev.slne.surf.microservice.api.microservice.Microservice
 import dev.slne.surf.microservice.api.microservice.getMicroservice
@@ -64,7 +63,6 @@ class DiscordMicroservice : Microservice() {
         CommandRegistrar.init()
         ContextCommandRegistrar.registerAll()
         MessageService.loadMessages()
-        Emojis.updateEmojis()
         TicketNotifications.start()
 
         emojiCreateCommand()

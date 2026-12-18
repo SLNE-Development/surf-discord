@@ -3,11 +3,11 @@ package dev.slne.surf.discord.interaction.button.impl
 import dev.slne.surf.discord.database.SocialRepository
 import dev.slne.surf.discord.interaction.button.DiscordButton
 import dev.slne.surf.discord.messages.translatable
-import dev.slne.surf.discord.util.Emojis
 import net.dv8tion.jda.api.components.buttons.Button
 import net.dv8tion.jda.api.components.buttons.ButtonStyle
 import net.dv8tion.jda.api.components.container.Container
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay
+import net.dv8tion.jda.api.entities.emoji.Emoji
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent
 
 object WhitelistCreateButton : DiscordButton {
@@ -17,7 +17,7 @@ object WhitelistCreateButton : DiscordButton {
             ButtonStyle.SECONDARY,
             id,
             translatable("button.whitelist"),
-            Emojis.checkMark
+            Emoji.fromUnicode("✅")
         )
     }
 
