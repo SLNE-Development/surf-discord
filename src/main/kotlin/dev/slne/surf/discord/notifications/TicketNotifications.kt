@@ -18,6 +18,8 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel
 import net.dv8tion.jda.api.exceptions.ErrorResponseException
 import net.dv8tion.jda.api.requests.ErrorResponse
 import java.net.URI
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 internal fun notificationText(kind: String, count: Int) = when (kind) {
     "reply" -> if (count > 1) "Du hast $count neue Antworten vom Team." else "Das Team hat dir geantwortet."
@@ -45,36 +47,58 @@ object TicketNotifications {
 
     fun start() {
         val id = EnvConfig.TICKET_NOTIFICATION_CHANNEL ?: return
-        val channel = requireNotNull(jda.getTextChannelById(id)) { "Missing ticket notification channel" }
         val website = base(EnvConfig.TICKET_WEBSITE_URL)
         val panel = base(EnvConfig.TICKET_PANEL_URL)
         worker = discordScope.launch {
-            EnvConfig.TICKET_INFORMATION_MESSAGE?.let { message ->
-                val info = Container.of(
-                    TextDisplay.of("## Support\nErstelle dein Ticket auf unserer Website. Neue Antworten melden wir in deinem persönlichen Thread."),
-                    ActionRow.of(Button.link(website, "Ticket erstellen"), WhitelistCreateButton.button)
-                )
-                channel.editMessageComponentsById(message, info).useComponentsV2().queue(
-                    { logger.info("Updated ticket information message") },
-                    { logger.warn("Could not update ticket information message", it) }
-                )
-            }
+            var connected = false
+            var misses = 0
             while (isActive) {
                 try {
+                    val channel = jda.getTextChannelById(id)
+                    if (channel == null) {
+                        connected = false
+                        if (misses++ % 6 == 0) {
+                            logger.warn(
+                                "Ticket delivery paused: channel=$id, type=${jda.getGuildChannelById(id)?.type}, " +
+                                    "bot=${jda.selfUser.id}, guilds=${jda.guilds.map { it.id }}, " +
+                                    "unavailable=${jda.unavailableGuilds}, status=${jda.status}. Retrying in 10s."
+                            )
+                        }
+                        delay(10.seconds)
+                        continue
+                    }
+                    if (!connected) {
+                        connected = true
+                        misses = 0
+                        logger.info("Ticket channel $id available in guild ${channel.guild.id} for bot ${jda.selfUser.id}")
+                        updateInformation(channel, website)
+                    }
                     val job = DiscordQueue.claim()
-                    if (job == null) delay(1500)
+                    if (job == null) delay(1500.milliseconds)
                     else deliver(channel, job, if (job.staff) panel else website)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     logger.error("Ticket notification worker failed", e)
-                    delay(10000)
+                    delay(10000.milliseconds)
                 }
             }
         }
     }
 
     suspend fun stop() = worker?.cancelAndJoin()
+
+    private fun updateInformation(channel: TextChannel, website: String) {
+        val message = EnvConfig.TICKET_INFORMATION_MESSAGE ?: return
+        val info = Container.of(
+            TextDisplay.of("## Support\nErstelle dein Ticket auf unserer Website. Neue Antworten melden wir in deinem persönlichen Thread."),
+            ActionRow.of(Button.link(website, "Ticket erstellen"), WhitelistCreateButton.button)
+        )
+        channel.editMessageComponentsById(message, info).useComponentsV2().queue(
+            { logger.info("Updated ticket information message") },
+            { logger.warn("Could not update ticket information message", it) }
+        )
+    }
 
     private suspend fun deliver(channel: TextChannel, job: Delivery, base: String) {
         var name: String? = null
