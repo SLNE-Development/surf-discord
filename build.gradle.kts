@@ -1,5 +1,3 @@
-import dev.slne.surf.api.gradle.util.slneReleases
-
 plugins {
     id("dev.slne.surf.api.gradle.standalone")
     id("dev.slne.surf.microservice")
@@ -10,7 +8,7 @@ version = findProperty("version") as String
 
 repositories {
     mavenCentral()
-    slneReleases()
+    maven("https://reposilite.slne.dev/releases/")
 }
 
 surfStandaloneApi {
