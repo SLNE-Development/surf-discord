@@ -10,7 +10,7 @@ class DiscordQueueTest {
     fun everyDeliveryMentionsTheRecipientOnce() {
         val kinds = listOf(
             "form", "deadline", "closed", "rejected", "reopened", "newTicket", "staffCreated",
-            "creatorMention", "guestAdded", "guestMention", "person", "test"
+            "creatorMention", "guestAdded", "guestMention", "person", "role", "assigned", "test"
         )
         for (kind in kinds) {
             val ticket = if (kind == "test") null else 42
@@ -34,8 +34,41 @@ class DiscordQueueTest {
     }
 
     @Test
+    fun roleAndAssignedRenderTheirExactTexts() {
+        val role = Delivery(
+            user = "123",
+            thread = null,
+            lease = 0L,
+            ids = listOf(1),
+            ticket = 42,
+            kind = "role",
+            staff = true,
+            attempts = 0,
+        )
+        val assigned = Delivery(
+            user = "123",
+            thread = null,
+            lease = 0L,
+            ids = listOf(2),
+            ticket = 42,
+            kind = "assigned",
+            staff = true,
+            attempts = 0,
+        )
+
+        assertEquals(
+            "<@123> **Ticket #42** · Eine deiner Rollen wird in einem Ticket angefragt.",
+            role.notificationContent(),
+        )
+        assertEquals(
+            "<@123> **Ticket #42** · Ein Spieler hat in einem deiner Tickets geantwortet.",
+            assigned.notificationContent(),
+        )
+    }
+
+    @Test
     fun excludedEventsCannotBeRendered() {
-        for (kind in listOf("reply", "assigned", "role", "internal_note")) {
+        for (kind in listOf("reply", "internal_note")) {
             assertFailsWith<IllegalStateException> { notificationText(kind) }
         }
     }

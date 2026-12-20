@@ -46,18 +46,64 @@ team member who opened the ticket.
 A bot that does not know a kind retries the job and then marks it failed. Deploy the bot
 before the panel version that writes `staffCreated`.
 
+## Notification preferences
+
+Every user controls Discord notifications with switches in `discord_preferences`. The
+switches sit in the user menu of each app. A user without a row gets the defaults.
+
+Team members, in the panel:
+
+| Switch | Notification | Default |
+| --- | --- | --- |
+| New tickets | A new ticket of a type the member handles | off |
+| Requests for me | A request that waits for the member, created manually or by an @user mention | on |
+| Requests for my roles | A request on a role the member holds directly, created manually or by an @role mention | off |
+| Player replies in my tickets | A player writes in a ticket the member is assigned to or collaborates on | off |
+
+Players, in the ticket app. All three switches default to on.
+
+| Switch | Notification |
+| --- | --- |
+| New tickets and mentions | Ticket opened by the team, added to a ticket, mentioned by the team |
+| Forms and deadlines | Interactive message, deadline set or changed |
+| Status changes | Ticket closed, rejected or reopened |
+
+Plain team replies and internal notes never reach Discord.
+
+The panel fans a role request out into one job per team member who holds the role
+directly and has the switch on. Each member gets their own message in their own private
+thread. Each message mentions only its recipient and never a Discord role. The message
+names no role, ticket text or player data. Team jobs link to the panel, player jobs to
+the website.
+
+A bot that does not claim `role` and `assigned` leaves those jobs pending until they
+expire. Deploy the bot before the panel and ticket-system versions that write them.
+
+## Release order
+
+1. Run `packages/database/scripts/sql/2026-12-20-discord-preference-split.sql` from
+   surf-web. It splits the `player` switch into the three player switches and keeps
+   `player` for the running apps.
+2. Deploy the bot.
+3. Deploy the panel and the ticket app.
+4. Run `2026-12-20-discord-preference-split-cleanup.sql` once no process reads the old
+   `player` column. `2026-12-20-discord-preference-split.rollback.sql` undoes the split.
+
 ## Verification
 
 - Use two non-admin accounts. Check that the player only sees their own private
   thread and cannot post or invite anyone. Test an archived and a deleted thread.
 - Open the user menu in each app. A manual test is limited to one per minute.
-  Player notifications default on. Staff opt in to new tickets and assigned replies.
-  Direct and role requests are independently enabled by default.
+  Player switches default on. Team members opt in to new tickets, requests for their
+  roles and player replies in their tickets. Requests for the member default on.
 - Verify that an unlinked player sees the account link, a non-member sees the
   invite, and the panel shows membership, preferences and last delivery.
 - Send two quick replies, an interactive message and a deadline. Verify the
   deep link, no notification for internal notes, and no player alert after opt-out.
   Test a withdrawn request before dispatch and a role with two different preferences.
+  Check that a role request creates one message per member with the switch on, each in
+  the member's own thread, and that a player reply creates one message for an assigned
+  member with the switch on.
 - Check `discord_outbox.state` for pending, sent and failed deliveries. Sent means
   Discord accepted the message. It does not confirm that anyone read it.
   The panel renews authorization for 30 seconds. The bot leases a recipient for

@@ -59,7 +59,7 @@ internal object DiscordQueue {
         }
 
     private fun ready(now: Long) = (Jobs.state eq "pending") and
-            (Jobs.kind notInList listOf("reply", "assigned", "role")) and
+            (Jobs.kind neq "reply") and
             (Jobs.due lessEq now) and (Jobs.authorized greater now)
 
     /** Serializes thread creation and sends across replicas without holding a transaction during Discord I/O. */

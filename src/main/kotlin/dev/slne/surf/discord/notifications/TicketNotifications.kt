@@ -29,21 +29,25 @@ internal fun Delivery.notificationContent(): String {
     return "<@$user> $title${notificationText(requireNotNull(kind))}"
 }
 
-internal fun notificationText(kind: String) = when (kind) {
-    "form" -> "Eine neue interaktive Nachricht wartet auf dich."
-    "deadline" -> "Für deine Antwort wurde eine Frist gesetzt oder geändert."
-    "closed" -> "Dein Ticket wurde geschlossen."
-    "rejected" -> "Dein Ticket wurde abgelehnt."
-    "reopened" -> "Dein Ticket wurde wieder geöffnet."
-    "newTicket" -> "Ein neues Ticket wurde erstellt."
-    "staffCreated" -> "Das Serverteam hat ein Ticket mit dir eröffnet.\n\n" +
-        "Das Team möchte eine Angelegenheit mit dir klären. Bitte öffne das Ticket auf unserer " +
-        "Website und lies dir die Nachricht durch."
-    "guestAdded" -> "Du wurdest zu diesem Ticket hinzugefügt."
-    "creatorMention", "guestMention" -> "Das Team hat dich in einer Antwort erwähnt."
-    "person" -> "Das Team wartet auf deine Rückmeldung."
-    "test" -> "Test erfolgreich! Hier erhältst du deine Ticket-Benachrichtigungen."
-    else -> error("Unknown notification kind")
+internal fun notificationText(kind: String): String {
+    return when (kind) {
+        "form" -> "Eine neue interaktive Nachricht wartet auf dich."
+        "deadline" -> "Für deine Antwort wurde eine Frist gesetzt oder geändert."
+        "closed" -> "Dein Ticket wurde geschlossen."
+        "rejected" -> "Dein Ticket wurde abgelehnt."
+        "reopened" -> "Dein Ticket wurde wieder geöffnet."
+        "newTicket" -> "Ein neues Ticket wurde erstellt."
+        "staffCreated" -> "Das Serverteam hat ein Ticket mit dir eröffnet.\n\n" +
+            "Das Team möchte eine Angelegenheit mit dir klären. Bitte öffne das Ticket auf " +
+            "unserer Website und lies dir die Nachricht durch."
+        "guestAdded" -> "Du wurdest zu diesem Ticket hinzugefügt."
+        "creatorMention", "guestMention" -> "Das Team hat dich in einer Antwort erwähnt."
+        "person" -> "Das Team wartet auf deine Rückmeldung."
+        "role" -> "Eine deiner Rollen wird in einem Ticket angefragt."
+        "assigned" -> "Ein Spieler hat in einem deiner Tickets geantwortet."
+        "test" -> "Test erfolgreich! Hier erhältst du deine Ticket-Benachrichtigungen."
+        else -> error("Unknown notification kind")
+    }
 }
 
 object TicketNotifications {
