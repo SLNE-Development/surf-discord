@@ -31,6 +31,10 @@ private object Jobs : Table("surf-ticket-system.discord_outbox") {
     val attempts = integer("attempts")
 }
 
+private object VisibleJobs : Table("surf-ticket-system.visible_discord_jobs") {
+    val id = integer("id")
+}
+
 private object Accounts : Table("public.account") {
     val userId = text("userId")
     val provider = text("provider")
@@ -49,9 +53,10 @@ internal data class Delivery(
 )
 
 internal object DiscordQueue {
-    private val linked = Jobs.join(Accounts, JoinType.INNER, Jobs.userId, Accounts.userId) {
-        (Accounts.provider eq "discord") and (Accounts.discordId eq Jobs.discordId)
-    }
+    private val linked = Jobs.join(VisibleJobs, JoinType.INNER, Jobs.id, VisibleJobs.id)
+        .join(Accounts, JoinType.INNER, Jobs.userId, Accounts.userId) {
+            (Accounts.provider eq "discord") and (Accounts.discordId eq Jobs.discordId)
+        }
 
     private fun ready(now: Long) = (Jobs.state eq "pending") and
             (Jobs.kind notInList listOf("reply", "assigned", "role")) and
