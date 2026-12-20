@@ -9,8 +9,8 @@ class DiscordQueueTest {
     @Test
     fun everyDeliveryMentionsTheRecipientOnce() {
         val kinds = listOf(
-            "form", "deadline", "closed", "rejected", "reopened",
-            "newTicket", "creatorMention", "guestAdded", "guestMention", "person", "test"
+            "form", "deadline", "closed", "rejected", "reopened", "newTicket", "staffCreated",
+            "creatorMention", "guestAdded", "guestMention", "person", "test"
         )
         for (kind in kinds) {
             val ticket = if (kind == "test") null else 42
@@ -19,6 +19,18 @@ class DiscordQueueTest {
             assertTrue(content.startsWith("<@123> "), kind)
             assertEquals(1, content.count { it == '@' }, kind)
         }
+    }
+
+    @Test
+    fun staffCreatedTicketsOnlyCarryTheTicketNumber() {
+        val job = Delivery("123", null, 0L, listOf(1), 42, "staffCreated", false, 0)
+
+        assertEquals(
+            "<@123> **Ticket #42** · Das Serverteam hat ein Ticket mit dir eröffnet.\n\n" +
+                "Das Team möchte eine Angelegenheit mit dir klären. Bitte öffne das Ticket auf " +
+                "unserer Website und lies dir die Nachricht durch.",
+            job.notificationContent(),
+        )
     }
 
     @Test

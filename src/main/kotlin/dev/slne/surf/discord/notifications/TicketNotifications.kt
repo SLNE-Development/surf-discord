@@ -36,6 +36,9 @@ internal fun notificationText(kind: String) = when (kind) {
     "rejected" -> "Dein Ticket wurde abgelehnt."
     "reopened" -> "Dein Ticket wurde wieder geöffnet."
     "newTicket" -> "Ein neues Ticket wurde erstellt."
+    "staffCreated" -> "Das Serverteam hat ein Ticket mit dir eröffnet.\n\n" +
+        "Das Team möchte eine Angelegenheit mit dir klären. Bitte öffne das Ticket auf unserer " +
+        "Website und lies dir die Nachricht durch."
     "guestAdded" -> "Du wurdest zu diesem Ticket hinzugefügt."
     "creatorMention", "guestMention" -> "Das Team hat dich in einer Antwort erwähnt."
     "person" -> "Das Team wartet auf deine Rückmeldung."

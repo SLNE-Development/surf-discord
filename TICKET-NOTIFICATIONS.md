@@ -34,6 +34,18 @@ No ticket text, attachments, internal notes or player data are copied into Disco
 5. Restart the bot. Guild command registration replaces the old ticket commands.
    Existing Discord history and legacy database tables are left intact.
 
+## Team-created tickets
+
+The panel lets staff open a ticket for one or several players. Each player of such a
+ticket gets one `staffCreated` job, subject to the same link, membership and preference
+checks as every other player notification. The message names only the ticket number and
+links to the player website. It carries no subject, message text, staff name or other
+recipient. Staff who opted in to new tickets get the usual `newTicket` job, except the
+team member who opened the ticket.
+
+A bot that does not know a kind retries the job and then marks it failed. Deploy the bot
+before the panel version that writes `staffCreated`.
+
 ## Verification
 
 - Use two non-admin accounts. Check that the player only sees their own private
