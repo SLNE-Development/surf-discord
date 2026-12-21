@@ -51,6 +51,8 @@ internal fun notificationText(kind: String): String {
 }
 
 object TicketNotifications {
+    private val IDLE_POLL_INTERVAL = 3.seconds
+
     private var worker: Job? = null
 
     private fun base(value: String?): String {
@@ -88,8 +90,11 @@ object TicketNotifications {
                         updateInformation(channel, website)
                     }
                     val job = DiscordQueue.claim()
-                    if (job == null) delay(1500.milliseconds)
-                    else deliver(channel, job, if (job.staff) panel else website)
+                    if (job == null) {
+                        delay(IDLE_POLL_INTERVAL)
+                    } else {
+                        deliver(channel, job, if (job.staff) panel else website)
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

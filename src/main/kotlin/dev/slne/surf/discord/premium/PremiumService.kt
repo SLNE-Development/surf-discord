@@ -5,6 +5,7 @@ import dev.slne.surf.discord.api.LuckpermsApi
 import dev.slne.surf.discord.config.botConfig
 import dev.slne.surf.discord.database.SocialRepository
 import dev.slne.surf.discord.jda
+import dev.slne.surf.discord.util.findMember
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
 import it.unimi.dsi.fastutil.objects.Object2LongMaps
 import kotlinx.coroutines.launch
@@ -50,9 +51,7 @@ object PremiumService {
                             val discordId = currentPremiumRoleUsersByUuid.getLong(uuid)
 
                             try {
-                                val member = runCatching {
-                                    guild.retrieveMemberById(discordId).await()
-                                }.getOrNull()
+                                val member = guild.findMember(discordId)
 
                                 if (member != null) {
                                     guild.removeRoleFromMember(member, role)
@@ -85,9 +84,7 @@ object PremiumService {
                             val discordId = entry.longValue
 
                             try {
-                                val member = runCatching {
-                                    guild.retrieveMemberById(discordId).await()
-                                }.getOrNull()
+                                val member = guild.findMember(discordId)
 
                                 if (member != null) {
                                     guild.addRoleToMember(member, role)
