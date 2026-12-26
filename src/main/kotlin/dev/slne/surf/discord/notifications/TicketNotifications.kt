@@ -44,6 +44,7 @@ internal fun notificationText(kind: String): String {
         "creatorMention", "guestMention" -> "Das Team hat dich in einer Antwort erwähnt."
         "person" -> "Das Team wartet auf deine Rückmeldung."
         "role" -> "Eine deiner Rollen wird in einem Ticket angefragt."
+        "requestAnswered" -> "Jemand hat auf deine Anfrage reagiert."
         "assigned" -> "Ein Spieler hat in einem deiner Tickets geantwortet."
         "test" -> "Test erfolgreich! Hier erhältst du deine Ticket-Benachrichtigungen."
         else -> error("Unknown notification kind")

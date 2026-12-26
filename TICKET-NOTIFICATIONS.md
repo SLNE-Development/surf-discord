@@ -58,6 +58,7 @@ Team members, in the panel:
 | New tickets | A new ticket of a type the member handles | off |
 | Requests for me | A request that waits for the member, created manually or by an @user mention | on |
 | Requests for my roles | A request on a role the member holds directly, created manually or by an @role mention | off |
+| Replies to my requests | Someone the member asked replies, writes a note or marks the request as done, once per request | on |
 | Player replies in my tickets | A player writes in a ticket the member is assigned to or collaborates on | off |
 
 Players, in the ticket app. All three switches default to on.
@@ -68,7 +69,8 @@ Players, in the ticket app. All three switches default to on.
 | Forms and deadlines | Interactive message, deadline set or changed |
 | Status changes | Ticket closed, rejected or reopened |
 
-Plain team replies and internal notes never reach Discord.
+Plain team replies and internal notes never reach Discord. A reply or note that answers a request only pings the
+member who made the request, without its text.
 
 The panel fans a role request out into one job per team member who holds the role
 directly and has the switch on. Each member gets their own message in their own private
@@ -88,6 +90,9 @@ expire. Deploy the bot before the panel and ticket-system versions that write th
 3. Deploy the panel and the ticket app.
 4. Run `2026-12-20-discord-preference-split-cleanup.sql` once no process reads the old
    `player` column. `2026-12-20-discord-preference-split.rollback.sql` undoes the split.
+
+For `requestAnswered`, run `2026-12-26-discord-request-answered.sql`, then deploy the bot, then the panel, the ticket
+app and the gdpr-worker.
 
 ## Verification
 
